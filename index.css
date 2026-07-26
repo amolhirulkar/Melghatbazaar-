@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #F5F3ED; color: #241C13; }
+a { color: inherit; }
+.topbar { display: flex; align-items: center; gap: 16px; background: #2C4A3C; color: #fff; padding: 12px 24px; }
+.topbar a { text-decoration: none; color: #dfe6dc; font-size: 13.5px; }
+.topbar a.active { color: #D9A62E; font-weight: 700; }
+.topbar .spacer { flex-grow: 1; }
+.container { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+.card { background: #fff; border: 1px solid #E4DBC4; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; margin-bottom: 10px; }
+.btn { background: #2C4A3C; color: #fff; border: none; padding: 10px 16px; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn.wide { width: 100%; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.error-text { color: #B5502C; font-size: 13px; margin-bottom: 8px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kpi { text-align: center; }
+.kpi-val { font-size: 26px; font-weight: 700; }
+.kpi-label { font-size: 12px; color: #777; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+.pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eee; }
+.pill.APPROVED { background: #DFEADD; color: #2C4A3C; }
+.pill.PENDING { background: #F7E6BE; color: #8a6412; }
+.pill.REJECTED { background: #F3D9CE; color: #8a3410; }

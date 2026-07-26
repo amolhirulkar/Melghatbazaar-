@@ -1,0 +1,156 @@
+// Melghat Bazaar — Prisma schema
+// This starter covers the CORE workflow (auth, beneficiaries, vendors,
+// products, orders) described in the SRS Sections 3.2-3.5. It is a
+// working subset of the full Entity-Relationship Diagram delivered
+// separately (melghat-bazaar-ER-diagram.mermaid) — extend it with the
+// remaining entities (Training, Scheme, Exhibition, Shipment, Payment,
+// Notification, AuditLog, etc.) as those modules are built out, using
+// the same relations shown in the ER diagram.
+//
+// Default datasource is SQLite for zero-config local development.
+// For production, switch provider to "postgresql" and set
+// DATABASE_URL to your managed Postgres instance (see .env.example).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // change to "postgresql" for production
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  TRIBAL_DEPT_ADMIN
+  DISTRICT_COORDINATOR
+  FIELD_COORDINATOR
+  SELLER
+  SHG
+  CUSTOMER
+  TRAINER
+  LOGISTICS
+  FINANCE
+  MONITORING
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OrderStatus {
+  PLACED
+  PACKED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  RETURNED
+  CANCELLED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  language     String   @default("mr") // mr | hi | en
+  createdAt    DateTime @default(now())
+
+  beneficiary Beneficiary?
+  orders      Order[]
+}
+
+model District {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  talukas Taluka[]
+}
+
+model Taluka {
+  id           Int           @id @default(autoincrement())
+  name         String
+  districtId   Int
+  district     District      @relation(fields: [districtId], references: [id])
+  beneficiaries Beneficiary[]
+}
+
+model Beneficiary {
+  id             Int            @id @default(autoincrement())
+  userId         Int            @unique
+  user           User           @relation(fields: [userId], references: [id])
+  type           String         // SHG | Artisan | ForestProduceCollector | Farmer | RuralStartup
+  village        String
+  talukaId       Int?
+  taluka         Taluka?        @relation(fields: [talukaId], references: [id])
+  aadhaarMasked  String?
+  kycStatus      ApprovalStatus @default(PENDING)
+  geoLat         Float?
+  geoLng         Float?
+  registeredOn   DateTime       @default(now())
+
+  vendor Vendor?
+}
+
+model Vendor {
+  id             Int            @id @default(autoincrement())
+  beneficiaryId  Int            @unique
+  beneficiary    Beneficiary    @relation(fields: [beneficiaryId], references: [id])
+  businessName   String
+  gstNumber      String?
+  bankAccountRef String?        // store a tokenised/masked reference, never raw bank details
+  kycStatus      ApprovalStatus @default(PENDING)
+  commissionRate Float          @default(3.0) // percent
+
+  products Product[]
+}
+
+model ProductCategory {
+  id       Int       @id @default(autoincrement())
+  nameEn   String
+  nameMr   String
+  products Product[]
+}
+
+model Product {
+  id          Int             @id @default(autoincrement())
+  vendorId    Int
+  vendor      Vendor          @relation(fields: [vendorId], references: [id])
+  categoryId  Int
+  category    ProductCategory @relation(fields: [categoryId], references: [id])
+  name        String
+  description String?
+  price       Float
+  stock       Int             @default(0)
+  gstRate     Float           @default(0)
+  barcode     String?
+  qrCode      String?
+  status      ApprovalStatus  @default(PENDING)
+  createdAt   DateTime        @default(now())
+
+  orderItems OrderItem[]
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  customerId  Int
+  customer    User        @relation(fields: [customerId], references: [id])
+  status      OrderStatus @default(PLACED)
+  totalAmount Float
+  createdAt   DateTime    @default(now())
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+}
